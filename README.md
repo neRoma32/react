@@ -26,3 +26,19 @@
 -App лише рендерить TodoList, без власного стану.
 
 -Дані передаються вниз через props і вгору через callback-и.
+
+
+## Patterns
+-Lifting State Up — стан піднято вгору через кастомний хук useTodos, який керує todos, пошуком, пагінацією та помилками.
+
+-Custom Hook — логіка роботи з API винесена в окремий хук useTodos, що спрощує компоненти.
+
+-Container-Presenter — TodoList відповідає за логіку, а AddTodoForm, TodoItem, SearchBar і Pagination лише відображають UI.
+
+-Controlled Components — поля вводу в AddTodoForm, SearchBar та TodoItem контролюються станом.
+
+-Prop Drilling — callback-и (onAddTodo, onToggle, onDelete, onEdit) передаються між компонентами через props.
+
+-Conditional Rendering — компоненти відображаються залежно від стану (isLoading, error, isEditing).
+
+-Pagination Pattern — реалізована пагінація через компонент Pagination та логіку у useTodos.
