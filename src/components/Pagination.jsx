@@ -1,6 +1,7 @@
-function Pagination({ currentPage, totalTodos, limit, onNext, onPrev }) {
-  const totalPages = Math.ceil(totalTodos / limit);
+import React from "react";
 
+const Pagination = React.memo(function Pagination({ currentPage, totalTodos, limit, onNext, onPrev }) {
+  const totalPages = Math.ceil(totalTodos / limit);
   return (
     <div style={{ marginTop: "10px" }}>
       <button onClick={onPrev} disabled={currentPage === 1}>
@@ -14,5 +15,5 @@ function Pagination({ currentPage, totalTodos, limit, onNext, onPrev }) {
       </button>
     </div>
   );
-}
+});
 export default Pagination;

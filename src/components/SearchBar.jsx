@@ -1,4 +1,6 @@
-function SearchBar({ searchTerm, onSearchChange }) {
+import React from "react";
+
+const SearchBar = React.memo(function SearchBar({ searchTerm, onSearchChange }) {
   return (
     <input
       type="text"
@@ -7,5 +9,5 @@ function SearchBar({ searchTerm, onSearchChange }) {
       onChange={(e) => onSearchChange(e.target.value)}
     />
   );
-}
+});
 export default SearchBar;

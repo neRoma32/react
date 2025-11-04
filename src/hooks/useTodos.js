@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useMemo } from "react";
 import axios from "axios";
 
 const API_URL = "https://dummyjson.com/todos";
@@ -19,7 +19,6 @@ export function useTodos() {
       setIsLoading(true);
       const skip = (currentPage - 1) * limitPerPage;
       const res = await axios.get(`${API_URL}?limit=${limitPerPage}&skip=${skip}`);
-
       setTodos(res.data.todos || []);
       setTotalTodos(res.data.total || 0);
     } catch (err) {
@@ -33,7 +32,7 @@ export function useTodos() {
     fetchTodos();
   }, [fetchTodos]);
 
-  async function addTodo(text) {
+  const addTodo = useCallback(async (text) => {
     if (!text || !text.trim()) return;
     try {
       const res = await axios.post(`${API_URL}/add`, {
@@ -41,7 +40,6 @@ export function useTodos() {
         completed: false,
         userId: 1,
       });
-
       const newTodo = {
         ...res.data,
         id: res.data?.id ?? Date.now(),
@@ -49,88 +47,75 @@ export function useTodos() {
         completed: res.data?.completed ?? false,
         isLocal: true,
       };
-
-      setTodos((prev) => [newTodo, ...prev]);
+      setTodos(prev => [newTodo, ...prev]);
     } catch (err) {
       setError(err.message || "Add error");
     }
-  }
+  }, []);
 
-  async function deleteTodo(id) {
+  const deleteTodo = useCallback(async (id) => {
     try {
-      const todo = todos.find((t) => t.id === id);
+      const todo = todos.find(t => t.id === id);
       if (!todo) return;
-
       if (todo.isLocal || id > 200) {
-        setTodos((prev) => prev.filter((t) => t.id !== id));
+        setTodos(prev => prev.filter(t => t.id !== id));
         return;
       }
-
       await axios.delete(`${API_URL}/${id}`);
-      setTodos((prev) => prev.filter((t) => t.id !== id));
+      setTodos(prev => prev.filter(t => t.id !== id));
     } catch (err) {
       setError(err.message || "Delete error");
     }
-  }
+  }, [todos]);
 
-  async function toggleTodo(id) {
+  const toggleTodo = useCallback(async (id) => {
     try {
-      const todo = todos.find((t) => t.id === id);
+      const todo = todos.find(t => t.id === id);
       if (!todo) return;
-
       const updated = { completed: !todo.completed };
-
       if (todo.isLocal || id > 200) {
-        setTodos((prev) =>
-          prev.map((t) => (t.id === id ? { ...t, ...updated } : t))
-        );
+        setTodos(prev => prev.map(t => (t.id === id ? { ...t, ...updated } : t)));
         return;
       }
-
       await axios.put(`${API_URL}/${id}`, updated);
-      setTodos((prev) =>
-        prev.map((t) => (t.id === id ? { ...t, ...updated } : t))
-      );
+      setTodos(prev => prev.map(t => (t.id === id ? { ...t, ...updated } : t)));
     } catch (err) {
       setError(err.message || "Toggle error");
     }
-  }
+  }, [todos]);
 
-  async function editTodoTitle(id, newTitle) {
+  const editTodoTitle = useCallback(async (id, newTitle) => {
     if (!newTitle.trim()) return;
     try {
-      const todo = todos.find((t) => t.id === id);
+      const todo = todos.find(t => t.id === id);
       if (!todo) return;
-
       if (todo.isLocal || id > 200) {
-        setTodos((prev) =>
-          prev.map((t) => (t.id === id ? { ...t, todo: newTitle.trim() } : t))
-        );
+        setTodos(prev => prev.map(t => (t.id === id ? { ...t, todo: newTitle.trim() } : t)));
         return;
       }
-
       const res = await axios.put(`${API_URL}/${id}`, { todo: newTitle });
       const updated = res.data;
-
-      setTodos((prev) =>
-        prev.map((t) => (t.id === id ? { ...t, todo: updated.todo } : t))
-      );
+      setTodos(prev => prev.map(t => (t.id === id ? { ...t, todo: updated.todo } : t)));
     } catch (err) {
       setError(err.message || "Edit error");
     }
-  }
+  }, [todos]);
 
-  const filteredTodos = todos.filter((t) =>
-    t.todo.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  const filteredTodos = useMemo(() => {
+    return todos.filter(t =>
+      t.todo.toLowerCase().includes(searchTerm.toLowerCase())
+    );
+  }, [todos, searchTerm]);
 
-  const goToNextPage = () =>
-    setCurrentPage((prev) =>
+  const goToNextPage = useCallback(() => {
+    setCurrentPage(prev =>
       prev < Math.ceil(totalTodos / limitPerPage) ? prev + 1 : prev
     );
+  }, [totalTodos, limitPerPage]);
 
-  const goToPrevPage = () =>
-    setCurrentPage((prev) => (prev > 1 ? prev - 1 : 1));
+  const goToPrevPage = useCallback(() => {
+    setCurrentPage(prev => (prev > 1 ? prev - 1 : 1));
+  }, []);
 
   return {
     todos: filteredTodos,

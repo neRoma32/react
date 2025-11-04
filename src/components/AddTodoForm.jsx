@@ -1,6 +1,7 @@
 import { useState } from "react";
+import React from "react";
 
-function AddTodoForm({ onAddTodo }) {
+const AddTodoForm = React.memo(function AddTodoForm({ onAddTodo }) {
   const [task, setTask] = useState("");
 
   const handleSubmit = (e) => {
@@ -20,6 +21,6 @@ function AddTodoForm({ onAddTodo }) {
       <button type="submit">Додати</button>
     </form>
   );
-}
+});
 
 export default AddTodoForm;

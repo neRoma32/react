@@ -1,13 +1,12 @@
 import { useState } from "react";
+import React from "react";
 
-function TodoItem({ task, onDelete, onToggle, onEdit }) {
+const TodoItem = React.memo(function TodoItem({ task, onDelete, onToggle, onEdit }) {
   const [isEditing, setIsEditing] = useState(false);
   const [newTitle, setNewTitle] = useState(task.todo);
 
   const handleSave = () => {
-    if (newTitle.trim() !== task.todo) {
-      onEdit(task.id, newTitle);
-    }
+    if (newTitle.trim() !== task.todo) onEdit(task.id, newTitle);
     setIsEditing(false);
   };
 
@@ -29,15 +28,13 @@ function TodoItem({ task, onDelete, onToggle, onEdit }) {
         </>
       ) : (
         <>
-          <span className={task.completed ? "completed" : ""}>
-            {task.todo}
-          </span>
+          <span className={task.completed ? "completed" : ""}>{task.todo}</span>
           <button onClick={() => setIsEditing(true)}>Edit</button>
         </>
       )}
       <button onClick={() => onDelete(task.id)}>X</button>
     </li>
   );
-}
+});
 
 export default TodoItem;
